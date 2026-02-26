@@ -8,14 +8,14 @@ Este proyecto transforma un diseño estático en una aplicación dinámica que c
 
 | Nombre | GitHub |
 |--------|--------|
-| Stiben Mora Barcenas | (https://github.com/stivenn18) |
+| Stiven Mora Barcenas | (https://github.com/stivenn18) |
 | Jose Jhardiher Giraldo Muñoz| (https://github.com/MunGZar) |
 
 ##  Capturas de Pantalla
 
 | Vista de Todos los productos | Vista de Disponible ahora |
 |------------------------------|----------------------------|
-| ![](./screenshots/screenshot.png) | ![](./screenshots/screenshot1.png) |
+| ![](./screenshots/screenshot.png) | ![](./screenshots/screenshot2.png) |
 
 ---
 
@@ -96,7 +96,7 @@ simple-coffee-listing/
         ├── Card.jsx            ← Tarjeta reutilizable de café (recibe todos los datos por props)
         ├── FilterBar.jsx       ← Barra de filtros (estado controlado desde el padre)
         ├── List.jsx            ← Mapea datos y renderiza Cards; gestiona loading/empty/error
-        └── SkeletonCard.jsx    ← Tarjeta placeholder animada durante la carga(esta la puse para que se vea mejor la animada)
+        └── SkeletonCard.jsx    ← Tarjeta placeholder animada durante la carga(esta la puse para que se muestra mientras los     productos se están cargando, esto mejora la experiencia del usuario al mostrar una estructura visual temporal en lugar de una pantalla vacía.)
 ```
 
 ### Flujo de datos (Lifting State Up)
@@ -155,7 +155,7 @@ useMemo    // Optimización del filtrado de la lista
 
 ---
 
-##  API de Datos
+##  API 
 
 Los datos se obtienen desde el repositorio oficial del reto:
 
