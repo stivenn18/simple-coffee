@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 import FilterBar from './components/FilterBar'
 import List from './components/List'
 import Login from './pages/Login'
@@ -54,7 +55,12 @@ function App() {
 
   // ── Si no hay sesión, mostramos Login ─────────────────────
   if (!isAuthenticated) {
-    return <Login />
+    return (
+      <>
+        <Login />
+        <SpeedInsights />
+      </>
+    )
   }
 
   // ── Catálogo ───────────────────────────────────────────────
@@ -98,6 +104,8 @@ function App() {
       <footer className="footer">
         Hecho con <span>♥</span> para devChallenges.io — Simple Coffee Listing
       </footer>
+
+      <SpeedInsights />
     </div>
   )
 }
