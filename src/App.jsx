@@ -1,29 +1,36 @@
-import  { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import FilterBar from './components/FilterBar'
 import List from './components/List'
+import Login from './pages/Login'
+import useAuth from './hooks/useAuth'
 
-export const API_URL = "https://raw.githubusercontent.com/devchallenges-io/curriculum/refs/heads/main/4-frontend-libaries/challenges/group_1/data/simple-coffee-listing-data.json"
+export const API_URL =
+  'https://raw.githubusercontent.com/devchallenges-io/curriculum/refs/heads/main/4-frontend-libaries/challenges/group_1/data/simple-coffee-listing-data.json'
 
 function App() {
+  const { user, isAuthenticated, logout } = useAuth()
+
   const [coffees, setCoffees] = useState([])
   const [loading, setLoading] = useState(true)
-  const [filter, setFilter] = useState('all')
+  const [error,   setError]   = useState(null)
+  const [filter,  setFilter]  = useState('all')
 
   useEffect(() => {
+    // Solo cargamos datos si hay sesión activa
+    if (!isAuthenticated) return
+
     const controller = new AbortController()
 
     const fetchCoffees = async () => {
       try {
         setLoading(true)
+        setError(null)
         const timeoutId = setTimeout(() => controller.abort(), 5000)
-        const response = await fetch(API_URL, { signal: controller.signal })
+        const response  = await fetch(API_URL, { signal: controller.signal })
         clearTimeout(timeoutId)
-        if (!response.ok) throw new Error(`HTTP error!`)
+        if (!response.ok) throw new Error('HTTP error!')
         const data = await response.json()
-        // Forzamos todos como no disponibles para poder demostrar el Empty State
-        // cuando el usuario filtra por "Disponible ahora"
-        const dataWithNoneAvailable = data.map(c => ({ ...c, available: false }))
-        setCoffees(dataWithNoneAvailable)
+        setCoffees(data)
       } catch (err) {
         if (err.name !== 'AbortError') {
           setError('No se pudieron cargar los datos del café. Inténtelo de nuevo más tarde.')
@@ -35,7 +42,7 @@ function App() {
 
     fetchCoffees()
     return () => controller.abort()
-  }, [])
+  }, [isAuthenticated])
 
   const filteredCoffees = useMemo(() => {
     switch (filter) {
@@ -45,6 +52,12 @@ function App() {
     }
   }, [coffees, filter])
 
+  // ── Si no hay sesión, mostramos Login ─────────────────────
+  if (!isAuthenticated) {
+    return <Login />
+  }
+
+  // ── Catálogo ───────────────────────────────────────────────
   return (
     <div className="app">
       <header className="hero">
@@ -56,18 +69,30 @@ function App() {
           Provenientes de las regiones cafeteras más celebradas del mundo,
           tostados a la perfección para cada paladar.
         </p>
+
+        {/* Bienvenida + logout */}
+        <div className="user-bar">
+          <span className="user-greeting">👋 Hola, <strong>{user.nombre}</strong></span>
+          <button className="logout-btn" onClick={logout}>Cerrar sesión</button>
+        </div>
       </header>
 
       <main className="main-content">
-        <div className="content-card">
-          <FilterBar activeFilter={filter} onFilterChange={setFilter} />
-          <List
-            coffees={filteredCoffees}
-            loading={loading}
-            filter={filter}
-            onClearFilter={() => setFilter('all')}
-          />
-        </div>
+        {error ? (
+          <div className="content-card">
+            <p className="fetch-error">⚠ {error}</p>
+          </div>
+        ) : (
+          <div className="content-card">
+            <FilterBar activeFilter={filter} onFilterChange={setFilter} />
+            <List
+              coffees={filteredCoffees}
+              loading={loading}
+              filter={filter}
+              onClearFilter={() => setFilter('all')}
+            />
+          </div>
+        )}
       </main>
 
       <footer className="footer">
